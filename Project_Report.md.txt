@@ -1,0 +1,305 @@
+Industrial Cooling System Using OpenPLC and Ignition SCADA
+
+1. Introduction
+
+Industrial cooling systems are used to maintain temperature within specified operating limits in manufacturing plants and industrial processes.
+
+This project implements a PLC-based industrial cooling system with a Supervisory Control and Data Acquisition (SCADA) interface. The system uses OpenPLC Runtime for control logic execution and Ignition Perspective for process monitoring and operator interaction.
+
+The PLC and SCADA communicate through Modbus TCP, while Ignition accesses the PLC data through its OPC UA server.
+
+The initial implementation uses simulated temperature data to demonstrate the operation of the cooling control system.
+
+2. Project Objectives
+
+Develop an industrial temperature monitoring and control application.
+
+Implement automatic cooling pump control using PLC logic.
+
+Establish communication between OpenPLC and Ignition using Modbus TCP.
+
+Develop a real-time SCADA dashboard.
+
+Implement high-temperature alarm handling.
+
+Provide operator controls for setpoint adjustment and simulation.
+
+Visualize temperature behaviour through a trend chart.
+
+3. Technologies and Tools
+
+Technology
+
+Application
+
+OpenPLC Runtime
+
+PLC program execution
+
+IEC 61131-3 Structured Text
+
+Control logic development
+
+Ignition Perspective
+
+SCADA/HMI development
+
+Modbus TCP
+
+PLC-to-SCADA communication
+
+OPC UA
+
+Tag access through Ignition
+
+Windows
+
+Development environment
+
+4. System Architecture
+
+The system consists of three primary layers.
+
+4.1 Control Layer
+
+OpenPLC Runtime executes the control algorithm. It manages temperature simulation, pump operation, temperature limits and alarm conditions.
+
+4.2 Communication Layer
+
+Modbus TCP provides data exchange between OpenPLC and Ignition. The Ignition Modbus device reads and writes PLC registers and coils.
+
+4.3 Supervisory Layer
+
+Ignition Perspective provides an operator dashboard for monitoring temperature, setpoint, pump status, alarm status and temperature trends.
+
+Communication Flow
+
+OpenPLC Runtime → Modbus TCP → Ignition OPC UA Server → Perspective Dashboard
+
+5. PLC Control Logic
+
+The PLC program is developed using Structured Text.
+
+5.1 Temperature Simulation
+
+The simulated temperature changes according to the pump state.
+
+When the pump is OFF, temperature increases.
+
+When the pump is ON, temperature decreases.
+
+Temperature is constrained between 20°C and 60°C.
+
+The simulation uses a scan counter to control the update interval.
+
+5.2 Automatic Pump Control
+
+A hysteresis-based control strategy is implemented.
+
+Pump switches ON when temperature reaches or exceeds the setpoint.
+
+Pump switches OFF when temperature falls to 35°C or below.
+
+This prevents rapid switching around a single temperature threshold.
+
+5.3 High-Temperature Alarm
+
+The alarm activates when temperature reaches 50°C.
+
+The alarm reset threshold is 45°C.
+
+This provides a 5°C hysteresis band between activation and reset.
+
+5.4 Temperature Scaling
+
+Temperature values are represented in tenths of a degree Celsius.
+
+For example:
+
+300 represents 30.0°C.
+
+400 represents 40.0°C.
+
+500 represents 50.0°C.
+
+This scaling is used for PLC register communication and SCADA display conversion.
+
+6. Modbus TCP Configuration
+
+The OpenPLC Modbus server exposes PLC memory through holding registers and coils.
+
+6.1 Holding Registers
+
+PLC Variable
+
+Address
+
+Purpose
+
+Temperature
+
+%MW0
+
+Process temperature
+
+Setpoint
+
+%MW1
+
+Target temperature
+
+6.2 Coils
+
+PLC Variable
+
+Address
+
+Purpose
+
+Pump_Status
+
+%MX0.0
+
+Cooling pump state
+
+High_Alarm
+
+%MX0.1
+
+High-temperature alarm
+
+Additional coils are used for operator acknowledgement and simulation control where configured.
+
+The Ignition Modbus device communicates with the OpenPLC Modbus TCP server using the configured Unit ID and register addressing convention.
+
+7. Ignition SCADA Configuration
+
+Ignition is configured with a Modbus TCP device connected to OpenPLC Runtime.
+
+The Ignition OPC UA server exposes the PLC data as OPC tags.
+
+The dashboard uses these tags to display live process information.
+
+7.1 Temperature Monitoring
+
+Displays the current simulated process temperature.
+
+7.2 Setpoint Monitoring
+
+Displays the target temperature used by the PLC control algorithm.
+
+7.3 Pump Status
+
+Indicates whether the cooling pump is operating.
+
+7.4 Alarm Monitoring
+
+Displays the high-temperature alarm condition.
+
+7.5 Temperature Trend
+
+A time-series chart is used to visualize temperature variation over time.
+
+7.6 Operator Controls
+
+The dashboard includes controls for setpoint adjustment, simulation enable/disable and alarm acknowledgement, subject to the configured PLC tag mappings and write permissions.
+
+8. Alarm Management
+
+The alarm system identifies high-temperature conditions.
+
+The operator acknowledgement mechanism provides a way to record that an active alarm has been acknowledged.
+
+Acknowledgement does not replace the underlying temperature protection logic. The alarm condition is cleared according to the configured temperature reset threshold.
+
+9. System Status Monitoring
+
+The dashboard provides a consolidated view of:
+
+PLC communication status.
+
+Current temperature.
+
+Temperature setpoint.
+
+Cooling pump condition.
+
+Simulation state.
+
+High-temperature alarm condition.
+
+Alarm acknowledgement state.
+
+10. Testing and Validation
+
+The following functional tests are defined for system validation.
+
+Test
+
+Expected behaviour
+
+Temperature below setpoint
+
+Pump OFF
+
+Temperature reaches setpoint
+
+Pump ON
+
+Temperature falls to 35°C
+
+Pump OFF
+
+Temperature reaches 50°C
+
+High alarm ON
+
+Temperature falls to 45°C
+
+High alarm reset
+
+Simulation disabled
+
+Simulated temperature stops changing
+
+Setpoint changed
+
+Pump control follows updated setpoint
+
+Alarm acknowledged
+
+Acknowledgement status updates
+
+These tests should be executed and recorded during final validation.
+
+11. Limitations
+
+Temperature is simulated rather than measured using a physical industrial sensor.
+
+Pump operation is represented by a PLC status variable rather than a physically connected motor.
+
+The implementation is a demonstration and educational control system.
+
+Hardware-level safety interlocks and industrial field-device validation are outside the current implementation.
+
+12. Future Improvements
+
+Integration of a physical temperature sensor.
+
+Real pump or motor interface through an appropriate output module.
+
+PID-based temperature control.
+
+Historical data logging and reporting.
+
+Additional alarm conditions and event logging.
+
+Industrial hardware testing and communication fault handling.
+
+13. Conclusion
+
+The project demonstrates the integration of PLC-based control and SCADA-based process supervision using OpenPLC Runtime and Ignition Perspective.
+
+It combines Structured Text programming, Modbus TCP communication, OPC UA tag integration, automatic pump control, alarm handling and real-time process visualization.
+
+The implementation provides a foundation for further development toward a hardware-integrated industrial temperature control system.
